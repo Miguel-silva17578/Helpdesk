@@ -1,7 +1,17 @@
+from enum import StrEnum
+
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
+
+
+class RoleName(StrEnum):
+    """Perfis de acesso. As linhas correspondentes são criadas por migration."""
+
+    CUSTOMER = "customer"
+    TECHNICIAN = "technician"
+    ADMIN = "admin"
 
 
 class Role(Base):

@@ -1,9 +1,10 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.models.role import Role
 
 
 class User(Base):
@@ -39,6 +40,14 @@ class User(Base):
         nullable=False,
     )
 
+    # Verdadeiro quando a senha foi definida por outra pessoa (administrador).
+    must_change_password: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        server_default=false(),
+        nullable=False,
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
@@ -52,4 +61,4 @@ class User(Base):
         nullable=False,
     )
 
-    role = relationship("Role")
+    role: Mapped[Role] = relationship()
