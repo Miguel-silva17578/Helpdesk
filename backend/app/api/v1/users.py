@@ -23,10 +23,13 @@ UserId = Annotated[int, Path(ge=1, le=2_147_483_647)]
 def list_users(
     db: DbSession,
     _admin: AdminUser,
+    assignable: bool = False,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ) -> UserPage:
-    users, total = user_service.list_users(db, limit=limit, offset=offset)
+    users, total = user_service.list_users(
+        db, assignable=assignable, limit=limit, offset=offset
+    )
     return UserPage(
         items=[UserRead.model_validate(user) for user in users], total=total
     )

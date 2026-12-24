@@ -4,7 +4,7 @@ from sqlalchemy import ColumnElement, func, select, true
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import (
-    RoleName,
+    STAFF_ROLES,
     Ticket,
     TicketCategory,
     TicketComment,
@@ -12,8 +12,6 @@ from app.models import (
     TicketStatus,
     User,
 )
-
-STAFF_ROLES = (RoleName.TECHNICIAN, RoleName.ADMIN)
 
 
 def is_staff(user: User) -> bool:

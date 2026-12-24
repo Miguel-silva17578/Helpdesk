@@ -1,7 +1,7 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
-from app.models import Role, RoleName, User
+from app.models import STAFF_ROLES, Role, RoleName, User
 
 
 def get_by_id(db: Session, user_id: int) -> User | None:
@@ -22,11 +22,22 @@ def get_by_email(db: Session, email: str) -> User | None:
     return db.scalar(select(User).where(User.email == email))
 
 
-def list_page(db: Session, *, limit: int, offset: int) -> tuple[list[User], int]:
-    total = db.scalar(select(func.count()).select_from(User)) or 0
+def list_page(
+    db: Session, *, assignable: bool, limit: int, offset: int
+) -> tuple[list[User], int]:
+    """Com assignable, lista só quem pode ser responsável por um chamado."""
+    conditions = (
+        [User.is_active.is_(True), User.role.has(Role.name.in_(STAFF_ROLES))]
+        if assignable
+        else []
+    )
+    total = (
+        db.scalar(select(func.count()).select_from(User).where(*conditions)) or 0
+    )
     users = db.scalars(
         select(User)
         .options(joinedload(User.role))
+        .where(*conditions)
         .order_by(User.id)
         .limit(limit)
         .offset(offset)

@@ -111,6 +111,7 @@ class TicketRead(BaseModel):
     category: TicketCategory
     requester: PersonRead
     assignee: PersonRead | None
+    claimable: bool
     created_at: datetime
     updated_at: datetime
     closed_at: datetime | None

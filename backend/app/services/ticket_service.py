@@ -78,8 +78,7 @@ def create_ticket(
 def claim_ticket(db: Session, ticket_id: int, technician: User) -> Ticket:
     """Assume um chamado da fila, ou de quem não pode mais atender."""
     ticket = get_ticket(db, ticket_id, technician, lock=True)
-    current = ticket.assignee
-    if current is not None and current.is_active and is_staff(current):
+    if ticket.status != TicketStatus.CLOSED and not ticket.claimable:
         raise ConflictError("Este chamado já tem um responsável.")
     return _assign(db, ticket, technician, actor=technician)
 

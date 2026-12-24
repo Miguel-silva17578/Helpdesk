@@ -5,6 +5,7 @@ from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.models.role import STAFF_ROLES
 from app.models.user import User
 
 
@@ -118,6 +119,17 @@ class Ticket(Base):
     requester: Mapped[User] = relationship(foreign_keys=[requester_id])
 
     assignee: Mapped[User | None] = relationship(foreign_keys=[assignee_id])
+
+    @property
+    def claimable(self) -> bool:
+        """Está sem ninguém que possa atender, então a equipe pode assumir."""
+        if self.status == TicketStatus.CLOSED:
+            return False
+        return (
+            self.assignee is None
+            or not self.assignee.is_active
+            or self.assignee.role.name not in STAFF_ROLES
+        )
 
 
 class TicketComment(Base):

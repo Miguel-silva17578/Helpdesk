@@ -6,6 +6,7 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.db.session import get_db
 from app.models import RoleName, User, UserSession
 from app.services import auth_service
@@ -13,6 +14,25 @@ from app.services import auth_service
 DbSession = Annotated[Session, Depends(get_db)]
 
 _bearer = HTTPBearer(auto_error=False)
+
+# O prefixo __Host- faz o navegador recusar o cookie se ele vier de outro
+# subdomínio ou sem HTTPS.
+SESSION_COOKIE = (
+    "__Host-helpdesk_session" if settings.cookie_secure else "helpdesk_session"
+)
+CSRF_HEADER = "X-Helpdesk-Client"
+
+
+def require_csrf_header(request: Request) -> None:
+    """Recusa requisições que outro site poderia disparar pelo navegador.
+
+    Outro site só consegue enviar um cabeçalho próprio se o CORS permitir, e
+    esta API não habilita CORS.
+    """
+    if CSRF_HEADER not in request.headers:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, f"Envie o cabeçalho {CSRF_HEADER}."
+        )
 
 
 def get_client(request: Request) -> str:
@@ -34,14 +54,19 @@ Client = Annotated[str, Depends(get_client)]
 
 
 def get_current_session(
+    request: Request,
     db: DbSession,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
 ) -> UserSession:
-    session = (
-        auth_service.authenticate(db, credentials.credentials)
-        if credentials
-        else None
-    )
+    if credentials:
+        token = credentials.credentials
+    else:
+        # O navegador envia o cookie sozinho; o cabeçalho Authorization, não.
+        token = request.cookies.get(SESSION_COOKIE)
+        if token and request.method not in ("GET", "HEAD", "OPTIONS"):
+            require_csrf_header(request)
+
+    session = auth_service.authenticate(db, token) if token else None
     if session is None:
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED,

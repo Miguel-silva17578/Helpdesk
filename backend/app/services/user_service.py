@@ -13,8 +13,12 @@ from app.services.password_policy import validate_new_password
 logger = logging.getLogger("helpdesk.security")
 
 
-def list_users(db: Session, *, limit: int, offset: int) -> tuple[list[User], int]:
-    return user_repository.list_page(db, limit=limit, offset=offset)
+def list_users(
+    db: Session, *, assignable: bool, limit: int, offset: int
+) -> tuple[list[User], int]:
+    return user_repository.list_page(
+        db, assignable=assignable, limit=limit, offset=offset
+    )
 
 
 def get_user(db: Session, user_id: int) -> User:

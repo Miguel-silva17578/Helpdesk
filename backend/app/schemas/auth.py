@@ -21,6 +21,13 @@ class LoginResponse(BaseModel):
     user: UserRead
 
 
+class BrowserLoginResponse(BaseModel):
+    """Não inclui o token, que vai só no cookie, fora do alcance da página."""
+
+    expires_at: datetime
+    user: UserRead
+
+
 class PasswordChange(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

@@ -14,6 +14,10 @@ class RoleName(StrEnum):
     ADMIN = "admin"
 
 
+# Perfis que atendem chamados.
+STAFF_ROLES = (RoleName.TECHNICIAN, RoleName.ADMIN)
+
+
 class Role(Base):
     __tablename__ = "roles"
 
