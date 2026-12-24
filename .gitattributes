@@ -1,0 +1,2 @@
+# O Windows só executa os atalhos corretamente com fim de linha CRLF.
+*.bat text eol=crlf

@@ -13,6 +13,7 @@ env/
 # Environment variables
 .env
 *.env
+.env.*
 !.env.example
 
 # IDE
@@ -44,3 +45,7 @@ docker-data/
 
 # Cópias de segurança do banco
 *.dump
+
+# Só deste computador: ajustes do Docker e login de teste
+docker-compose.override.yml
+login-teste.txt

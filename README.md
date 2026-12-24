@@ -47,6 +47,16 @@ As tabelas do banco são criadas e atualizadas sozinhas quando a aplicação sob
 
 > **Cuidado:** `docker compose down -v` apaga o banco inteiro, com todos os usuários e chamados.
 
+### Atalhos no Windows
+
+Depois de criar o `.env`, você pode usar estes arquivos com dois cliques, sem abrir o terminal:
+
+| Arquivo | O que faz |
+| --- | --- |
+| `iniciar.bat` | Abre o Docker Desktop, se precisar, sobe o helpdesk e abre a página |
+| `criar-administrador.bat` | Pede nome, e-mail e senha e cria um administrador |
+| `parar.bat` | Para o helpdesk, mantendo os dados |
+
 ### Cópia de segurança
 
 Para salvar o banco no arquivo `helpdesk.dump`:
