@@ -42,7 +42,12 @@ def migrated_database():
 @pytest.fixture(autouse=True)
 def clean_tables(migrated_database):
     with SessionLocal() as db:
-        db.execute(text("TRUNCATE users, user_sessions, login_attempts"))
+        db.execute(
+            text(
+                "TRUNCATE users, user_sessions, login_attempts, tickets, "
+                "ticket_comments"
+            )
+        )
         db.commit()
 
 

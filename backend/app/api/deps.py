@@ -83,3 +83,6 @@ def require_role(*roles: RoleName) -> Callable[[User], User]:
 
 
 AdminUser = Annotated[User, Depends(require_role(RoleName.ADMIN))]
+StaffUser = Annotated[
+    User, Depends(require_role(RoleName.TECHNICIAN, RoleName.ADMIN))
+]
