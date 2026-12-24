@@ -3,23 +3,53 @@ services:
     image: postgres:16
     container_name: helpdesk-postgres
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
 
+    # O banco não abre porta no computador: só a aplicação chega até ele.
+    # Para desenvolver sem o contêiner da aplicação, veja docker-compose.dev.yml.
     environment:
       POSTGRES_DB: helpdesk
       POSTGRES_USER: helpdesk
-      POSTGRES_PASSWORD: SENHA_REMOVIDA
-
-    ports:
-      - "127.0.0.1:5432:5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copie .env.example para .env e defina POSTGRES_PASSWORD}
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U helpdesk -d helpdesk"]
+      # Pela rede (-h), para não responder durante a criação inicial do banco.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U helpdesk -d helpdesk"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+
+  app:
+    build: .
+    image: helpdesk-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    environment:
+      DATABASE_URL: postgresql+psycopg://helpdesk@postgres:5432/helpdesk
+      # Fora da URL, a senha pode ter qualquer caractere.
+      PGPASSWORD: ${POSTGRES_PASSWORD:?copie .env.example para .env e defina POSTGRES_PASSWORD}
+      SESSION_HOURS: ${SESSION_HOURS:-8}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+
+    # Só este computador acessa. Para publicar, use um proxy com HTTPS.
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
 
 volumes:
   postgres_data:

@@ -1,0 +1,20 @@
+# Só entra na imagem o que está liberado aqui. Assim, arquivos .env e outros
+# arquivos locais nunca vão junto.
+*
+!backend/requirements.txt
+!backend/alembic.ini
+!backend/migrations
+!backend/app
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/index.html
+!frontend/public
+!frontend/src
+
+**/.env
+**/.env.*
+**/*.env
+**/__pycache__
+**/*.py[cod]

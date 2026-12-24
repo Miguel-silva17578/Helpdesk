@@ -41,3 +41,6 @@ docker-data/
 # Temporary
 *.tmp
 *.temp
+
+# Cópias de segurança do banco
+*.dump

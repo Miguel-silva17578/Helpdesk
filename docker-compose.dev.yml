@@ -1,0 +1,6 @@
+# Para desenvolver com a API fora do Docker: abre o banco só para este computador.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
